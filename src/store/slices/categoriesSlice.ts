@@ -1,10 +1,26 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import instance from "../../instance";
 
+export interface Category {
+  id: string;
+  name: string;
+  description: string | null;
+  parentCategoryId: string | null;
+  level: number;
+  type: number;
+  subCategories: Category[];
+}
+
+interface CategoriesState {
+  currentCategories: Category[];
+  status: "idle" | "loading" | "succeeded" | "failed";
+  error: string | null;
+}
+
 export const categoriesAction = createAsyncThunk(
   "getAllCategories",
   async () => {
-    const res = await instance.get(`/api/Category`);
+    const res = await instance.get<{ items: Category[] }>(`/api/Category`);
     return res.data.items;
   }
 );
@@ -12,10 +28,10 @@ export const categoriesAction = createAsyncThunk(
 const categoriesSlice = createSlice({
   name: "categories",
   initialState: {
-    currentCategories: [], 
-    status: "idle", 
-    error: null as string | null,  
-  },
+    currentCategories: [],
+    status: "idle",
+    error: null,
+  } as CategoriesState,
   reducers: {},
   extraReducers: (builder) => {
     builder.addCase(categoriesAction.pending, (state) => {

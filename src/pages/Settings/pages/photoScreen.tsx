@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from "react";
 import instance from "../../../instance";
 import toast, { Toaster } from "react-hot-toast";
@@ -90,7 +89,7 @@ export default function PhotoScreen() {
       toast.success("Photo updated successfully")
       // Clear the selected file after successful upload
       setSelectedFile(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Upload error:", err);
       toast.error("Failed to upload photo")
     } finally {

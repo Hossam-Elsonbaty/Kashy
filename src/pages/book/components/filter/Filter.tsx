@@ -1,30 +1,14 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import './filter.css';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select';
 import { useDispatch, useSelector } from 'react-redux';
 import { Input } from '../../../../components/ui/input';
 import { useEffect, useState } from 'react';
 import { format } from "date-fns"
-import type { AppDispatch } from '../../../../store/Store';
-import { categoriesAction } from '../../../../store/slices/categoriesSlice';
-import { PaymentMethodsAction } from '../../../../store/slices/paymentMethodSlice';
+import type { AppDispatch, RootState } from '../../../../store/Store';
+import { categoriesAction, type Category } from '../../../../store/slices/categoriesSlice';
+import { PaymentMethodsAction, type PaymentMethod } from '../../../../store/slices/paymentMethodSlice';
 import { getCashbookById } from '../../../../store/slices/singleCashbookSlice';
 import { useParams } from 'react-router-dom';
-
-export interface Category {
-  id: string;
-  name: string;
-  description: null;
-  parentCategoryId: null;
-  level: number;
-  type: number;
-  subCategories: [];
-}
-
-export interface PaymentMethod {
-  id: string;
-  name: string;
-}
 
 interface FilterParams {
   type?: number | string;
@@ -37,8 +21,8 @@ interface FilterParams {
 
 const BookFilter = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { currentCategories } = useSelector((state: any) => state.categories);
-  const { currentPaymentMethods } = useSelector((state: any) => state.PaymentMethods);
+  const { currentCategories } = useSelector((state: RootState) => state.categories);
+  const { currentPaymentMethods } = useSelector((state: RootState) => state.PaymentMethods);
   const { id } = useParams(); 
   const [filters, setFilters] = useState<FilterParams>({
     type: 'all',
@@ -115,7 +99,7 @@ const BookFilter = () => {
   useEffect(() => {
     dispatch(categoriesAction());
     dispatch(PaymentMethodsAction());
-  }, []);
+  }, [dispatch]);
   return (
     <div className='flex flex-col gap-2'>
       <div className='filter-swiper gap-3.5 border-b border-gray-300 flex items-center p-2 overflow-x-auto whitespace-nowrap max-w-full'>

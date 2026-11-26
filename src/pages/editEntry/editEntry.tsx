@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -13,26 +12,13 @@ import { ArrowLeft } from "lucide-react";
 // import ConfirmDelete from "../../components/ConfirmDelete"
 import Loader from "../../components/Loader"
 import { useDispatch, useSelector } from "react-redux"
-import type { AppDispatch } from "../../store/Store"
+import type { AppDispatch, RootState } from "../../store/Store"
 import PageNotFound from "../../components/PageNotFound"
-import { categoriesAction } from "../../store/slices/categoriesSlice"
-import { PaymentMethodsAction } from "../../store/slices/paymentMethodSlice"
-export interface Category {
-  id: string;
-  name: string;
-  description: null;
-  parentCategoryId: null;
-  level: number;
-  type: number;
-  subCategories: [];
-}
-export interface PaymentMethod {
-  id: string;
-  name: string;
-}
+import { categoriesAction, type Category } from "../../store/slices/categoriesSlice"
+import { PaymentMethodsAction, type PaymentMethod } from "../../store/slices/paymentMethodSlice"
 const EditEntry = () => {
-  const { currentCategories, status } = useSelector((state: any) => state.categories);
-  const { currentPaymentMethods } = useSelector((state: any) => state.PaymentMethods);
+  const { currentCategories, status } = useSelector((state: RootState) => state.categories);
+  const { currentPaymentMethods } = useSelector((state: RootState) => state.PaymentMethods);
   const dispatch = useDispatch<AppDispatch>()
   const { entryId } = useParams()
   const navigate = useNavigate()

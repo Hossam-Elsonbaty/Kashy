@@ -155,9 +155,6 @@
 //   );
 // }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ArrowLeft, Trash2, Edit2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -238,7 +235,11 @@ export default function ProfileScreen() {
 
     setIsSubmitting(true);
     try {
-      const payload: any = {
+      const payload: {
+        fullName: string;
+        phoneNumberCode?: string;
+        phoneNumber?: string;
+      } = {
         fullName: data.fullName,
       };
       // Only include phone data if user is adding/editing phone
@@ -266,7 +267,7 @@ export default function ProfileScreen() {
         setIsEditingPhone(false);
       }
       toast.success("Profile updated successfully");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Update error:", err);
       toast.error("Failed to update profile");
     } finally {
@@ -305,7 +306,7 @@ export default function ProfileScreen() {
       setValue("phoneNumber", "");
       
       toast.success("Phone number deleted successfully");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Delete error:", err);
       toast.error("Failed to delete phone number");
     } finally {

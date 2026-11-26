@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import BookFilter from "./components/filter/Filter";
 import Navbar from "./components/navbar/Navbar";
 // import { IoIosArrowForward } from "react-icons/io";
@@ -10,7 +9,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import ConfirmDelete from "../../components/ConfirmDelete";
 import { useDispatch, useSelector } from "react-redux";
-import type { AppDispatch } from "../../store/Store";
+import type { AppDispatch, RootState } from "../../store/Store";
 import { cashbooksAction } from "../../store/slices/cashbooksSlice";
 import { ArrowLeftRight, Pencil, Trash2 } from "lucide-react";
 import TransferMoneyDialog from "./components/TransferMoneyDialog";
@@ -47,7 +46,7 @@ export interface BookEntries {
 
 const Book = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { currentCashbook, status } = useSelector((state: any) => state.singleCashbook);
+  const { currentCashbook, status } = useSelector((state: RootState) => state.singleCashbook);
   // const [bookData, setBookData] = useState<BookEntries | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [transferOpen, setTransferOpen] = useState(false);
@@ -56,7 +55,6 @@ const Book = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false)
   const { id } = useParams();
   const navigate = useNavigate()
-  console.log(id);
   useEffect(() => {
     if (id) {
       dispatch(getCashbookById(id));
@@ -69,7 +67,6 @@ const Book = () => {
       return <PageNotFound/>;
     }
   const handleNavigate = (entrytype:string)=> {
-    console.log(entrytype);
     if(entrytype == "in"){
       navigate(`add-cash-entry?type=in`)
     }
@@ -78,19 +75,16 @@ const Book = () => {
     }
   }
   const handleDeleteEntry = () => {
-    console.log(id);
     instance
       .delete(`/api/Cashbook/${id}?deleteRelated=true`)
-      .then((response) => {
-        console.log(response.data);
+      .then(() => {
         toast.success("Successfully deleted");
         setIsDropdownOpen(false);
         setIsModalOpen(false);
         dispatch(cashbooksAction())
         navigate("/",{replace:true})
       })
-      .catch((error) => {
-        console.log(error);
+      .catch(() => {
         toast.error("Operation failed");
       });
   };

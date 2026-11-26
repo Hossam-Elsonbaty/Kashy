@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -10,7 +9,6 @@ import instance from "../../../instance";
 interface UserData {
   id: string;
   email?: string;
-  [key: string]: any;
 }
 
 interface FormData {
@@ -79,7 +77,7 @@ export default function SecurityScreen() {
       setValue("oldPassword", "");
       setValue("newPassword", "");
       setValue("confirmPassword", "");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Password change error:", err);
       toast.error("Failed to change password");
     } finally {

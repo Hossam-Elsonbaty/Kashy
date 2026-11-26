@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import  { useState } from "react";
 import { AlertCircle, AlertTriangle, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import toast,{ Toaster } from "react-hot-toast";
 import instance from "../../../instance";
+import { clearAuthStorage } from "../../../lib/session";
 
 export default function DeleteAccountScreen() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -16,18 +16,12 @@ export default function DeleteAccountScreen() {
         toast.error("User data not found");
         return;
       }
-      setIsDeleting(true);
-      const response = await instance.delete(`/api/User`);
-      if (!response.status) {
-        const errorData = await response;
-        throw new Error(errorData.data.message || "Failed to delete account");
-      }
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
+      await instance.delete(`/api/User`);
+      clearAuthStorage();
       setIsModalOpen(false);
       toast.success("Your account has been deleted successfully");
       window.location.assign("/login");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete account error:", error);
       toast.error("Failed to delete account");
     } finally {

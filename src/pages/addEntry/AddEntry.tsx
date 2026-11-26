@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -9,27 +8,14 @@ import { useLocation, useNavigate, useParams } from "react-router-dom"
 import instance from "../../instance"
 import toast, { Toaster } from 'react-hot-toast';
 import { useDispatch, useSelector } from "react-redux"
-import type { AppDispatch } from "../../store/Store"
-import { categoriesAction } from "../../store/slices/categoriesSlice"
+import type { AppDispatch, RootState } from "../../store/Store"
+import { categoriesAction, type Category } from "../../store/slices/categoriesSlice"
 import Loader from "../../components/Loader"
 import PageNotFound from "../../components/PageNotFound"
-import { PaymentMethodsAction } from "../../store/slices/paymentMethodSlice"
-export interface Category {
-  id: string;
-  name: string;
-  description: null;
-  parentCategoryId: null;
-  level: number;
-  type: number;
-  subCategories: [];
-}
-export interface PaymentMethod {
-  id: string;
-  name: string;
-}
+import { PaymentMethodsAction, type PaymentMethod } from "../../store/slices/paymentMethodSlice"
 const AddEntry = () => {
-  const { currentCategories, status } = useSelector((state: any) => state.categories);
-  const { currentPaymentMethods } = useSelector((state: any) => state.PaymentMethods);
+  const { currentCategories, status } = useSelector((state: RootState) => state.categories);
+  const { currentPaymentMethods } = useSelector((state: RootState) => state.PaymentMethods);
   const dispatch = useDispatch<AppDispatch>()
   const location = useLocation();
   const navigate = useNavigate();

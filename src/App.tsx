@@ -35,7 +35,6 @@ function App() {
       <Route path="/settings/profile-pic" element={<PhotoScreen />} />
       <Route path="/settings/security" element={<SecurityScreen />} />
       <Route path="/settings/delete-account" element={<DeleteAccountScreen />} />
-      {/* <Route path="/book" element={<Book />} /> */} 
       <Route path="/book/:id" element={<Book />} />
       <Route path="/book/:id/report" element={<CashbookReport />} />
       <Route path="/book/:id/add-cash-entry" element={<AddEntry />} />

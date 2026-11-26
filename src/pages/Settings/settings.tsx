@@ -3,6 +3,7 @@ import { Button } from "../../components/ui/button";
 import { ChevronRight, LogOut, Settings as SettingsIcon, Trash2, LockKeyhole, Aperture, ArrowLeft } from "lucide-react";
 import userPic from "../../assets/user-pic-male.jpg";
 import Footer from "../home/components/footer/Footer";
+import { clearAuthStorage } from "../../lib/session";
 interface User {
   accessToken: string;
   email: string;
@@ -18,9 +19,8 @@ export default function Settings() {
   const userData = localStorage.getItem('user')
   const user: User | null = userData? JSON.parse(userData) : null
   const handleLogout = ()=>{
-    localStorage.removeItem("token")
-    localStorage.removeItem("user")
-    window.location.assign('login')
+    clearAuthStorage();
+    window.location.assign("/login");
   }
   return (
     <main className="max-w-md mx-auto bg-white min-h-screen flex flex-col justify-between">
