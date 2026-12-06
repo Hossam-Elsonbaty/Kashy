@@ -21,7 +21,7 @@ import ChatAdmin from './pages/chat/ChatAdmin';
 
 function App() {
   return (
-    <Routes>
+    <Routes> 
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
