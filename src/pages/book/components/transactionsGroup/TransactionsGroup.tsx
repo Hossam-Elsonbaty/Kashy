@@ -22,7 +22,7 @@ import instance from "../../../../instance";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../../store/Store";
 import { cashbooksAction } from "../../../../store/slices/cashbooksSlice";
-import { getCashbookById } from "../../../../store/slices/singleCashbookSlice";
+import { refreshCashbook } from "../../../../store/slices/singleCashbookSlice";
 import type { Entries, GroupedEntries } from '../../Book'
 
 interface CashbookOption {
@@ -89,7 +89,7 @@ const TransactionsGroup = ({
 
       toast.success("Entry moved successfully");
       setIsDialogOpen(false);
-      dispatch(getCashbookById(sourceCashbookId));
+      dispatch(refreshCashbook(sourceCashbookId));
       dispatch(cashbooksAction());
     } catch (error: unknown) {
       console.error("Entry move failed:", error);

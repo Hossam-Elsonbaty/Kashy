@@ -8,7 +8,7 @@ import instance from "../../../instance";
 import { apiError } from "../../../lib/chat";
 import type { AppDispatch } from "../../../store/Store";
 import { cashbooksAction } from "../../../store/slices/cashbooksSlice";
-import { getCashbookById } from "../../../store/slices/singleCashbookSlice";
+import { refreshCashbook } from "../../../store/slices/singleCashbookSlice";
 import { Button } from "../../../components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../../../components/ui/dialog";
 
@@ -78,7 +78,7 @@ export default function TransferMoneyDialog({ open, onOpenChange, sourceId, sour
       onOpenChange(false);
       // A refresh failure must never be treated as a failed transfer or trigger a retry.
       void Promise.allSettled([
-        dispatch(getCashbookById(sourceId)).unwrap(),
+        dispatch(refreshCashbook(sourceId)).unwrap(),
         dispatch(cashbooksAction()).unwrap(),
       ]).then(results => {
         if (results.some(result => result.status === "rejected")) toast.error("Transfer saved. Reload the page to see updated balances.");

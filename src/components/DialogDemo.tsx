@@ -15,7 +15,7 @@ import instance from "../instance";
 import { useDispatch } from "react-redux";
 import { cashbooksAction } from "../store/slices/cashbooksSlice";
 import type { AppDispatch } from "../store/Store";
-import { getCashbookById } from "../store/slices/singleCashbookSlice";
+import { refreshCashbook } from "../store/slices/singleCashbookSlice";
 
 interface User {
   accessToken: string;
@@ -83,7 +83,7 @@ function DialogDemo({
       });
       onOpenChange(false);
       dispatch(cashbooksAction())
-      dispatch(getCashbookById(id))
+      dispatch(refreshCashbook(id))
     } catch (err) {
       console.error("Error:", err);
     }
