@@ -1,19 +1,20 @@
 import './filter.css';
+import { MultiSelect } from '../../../../components/ui/multi-select';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select';
 import { useDispatch, useSelector } from 'react-redux';
 import { Input } from '../../../../components/ui/input';
 import { useEffect, useState } from 'react';
 import { format } from "date-fns"
 import type { AppDispatch, RootState } from '../../../../store/Store';
-import { categoriesAction, type Category } from '../../../../store/slices/categoriesSlice';
-import { PaymentMethodsAction, type PaymentMethod } from '../../../../store/slices/paymentMethodSlice';
+import { categoriesAction } from '../../../../store/slices/categoriesSlice';
+import { PaymentMethodsAction } from '../../../../store/slices/paymentMethodSlice';
 import { getCashbookById } from '../../../../store/slices/singleCashbookSlice';
 import { useParams } from 'react-router-dom';
 
 interface FilterParams {
   type?: number | string;
-  categoryId?: string;
-  paymentMethodId?: string;
+  categoryIds: string[];
+  paymentMethodIds: string[];
   fromDate?: string;
   toDate?: string;
   searchableLetters?: string;
@@ -26,11 +27,11 @@ const BookFilter = () => {
   const { id } = useParams(); 
   const [filters, setFilters] = useState<FilterParams>({
     type: 'all',
-    categoryId: 'all',
-    paymentMethodId: 'all',
+    categoryIds: [],
+    paymentMethodIds: [],
     searchableLetters: ''
   });
-  const handleChange = (field: string, value: string | number) => {
+  const handleChange = (field: keyof FilterParams, value: string | number | string[]) => {
     const updatedFilters = { ...filters };
     
     switch (field) {
@@ -48,17 +49,17 @@ const BookFilter = () => {
           delete updatedFilters.toDate;
         }
         break;
-      case "categoryId":
-        updatedFilters.categoryId = value as string;
+      case "categoryIds":
+        updatedFilters.categoryIds = value as string[];
         break;
-      case "paymentMethodId":
-        updatedFilters.paymentMethodId = value as string;
+      case "paymentMethodIds":
+        updatedFilters.paymentMethodIds = value as string[];
         break;
       case "searchableLetters":
         updatedFilters.searchableLetters = value as string;
         break;
       case "type":
-        updatedFilters.type = value;
+        updatedFilters.type = value as string | number;
         break;
       default:
         break;
@@ -74,12 +75,8 @@ const BookFilter = () => {
     if (currentFilters.type !== undefined && currentFilters.type !== 'all') {
       queryParams.append('type', currentFilters.type.toString());
     }
-    if (currentFilters.categoryId && currentFilters.categoryId !== 'all') {
-      queryParams.append('categoryId', currentFilters.categoryId);
-    }
-    if (currentFilters.paymentMethodId && currentFilters.paymentMethodId !== 'all') {
-      queryParams.append('paymentMethodId', currentFilters.paymentMethodId);
-    }
+    currentFilters.categoryIds.forEach(id => queryParams.append('categoryIds', id));
+    currentFilters.paymentMethodIds.forEach(id => queryParams.append('paymentMethodIds', id));
     if (currentFilters.fromDate) {
       const formattedFromDate = format(new Date(currentFilters.fromDate), "MM-dd-yyyy");
       queryParams.append('fromDate', formattedFromDate);
@@ -121,37 +118,23 @@ const BookFilter = () => {
         </div>
         <div className='flex items-center p-1 min-w-[webkit-fill-available] gap-3.5'>
           <label className="text-sm font-medium mb-1 block">Category</label>
-          <Select 
-            value={filters.categoryId} 
-            onValueChange={(val) => handleChange("categoryId", val)}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              {currentCategories && currentCategories.map((cat: Category) =>
-                <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+          <MultiSelect
+            label="Categories"
+            allLabel="All Categories"
+            options={currentCategories ?? []}
+            value={filters.categoryIds}
+            onChange={value => handleChange("categoryIds", value)}
+          />
         </div>
         <div className='flex items-center p-1 min-w-[webkit-fill-available] gap-3.5'>
           <label className="text-sm font-medium mb-1 block">Payment Method</label>
-          <Select 
-            value={filters.paymentMethodId} 
-            onValueChange={(val) => handleChange("paymentMethodId", val)}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select Payment Method" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Methods</SelectItem>
-              {currentPaymentMethods && currentPaymentMethods.map((method: PaymentMethod) =>
-                <SelectItem key={method.id} value={method.id}>{method.name}</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+          <MultiSelect
+            label="Payment Methods"
+            allLabel="All Methods"
+            options={currentPaymentMethods ?? []}
+            value={filters.paymentMethodIds}
+            onChange={value => handleChange("paymentMethodIds", value)}
+          />
         </div>
         <div className='flex items-center p-1 min-w-[webkit-fill-available] gap-3.5'>
           <label className="text-sm font-medium mb-1 block">Entry Type</label>
