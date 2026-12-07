@@ -8,15 +8,18 @@ interface MultiSelectProps {
   options: { id: string; name: string }[];
   value: string[];
   onChange: (value: string[]) => void;
+  showSelectedNames?: boolean;
 }
 
-export function MultiSelect({ label, allLabel, options, value, onChange }: MultiSelectProps) {
+export function MultiSelect({ label, allLabel, options, value, onChange, showSelectedNames = false }: MultiSelectProps) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0, maxHeight: 320 });
   const selectedNames = options.filter(option => value.includes(option.id)).map(option => option.name);
-  const summary = value.length === 0 ? allLabel : value.length === 1 ? selectedNames[0] ?? "1 selected" : `${value.length} selected`;
+  const summary = value.length === 0 ? allLabel
+    : showSelectedNames ? selectedNames.join(", ") || `${value.length} selected`
+    : value.length === 1 ? selectedNames[0] ?? "1 selected" : `${value.length} selected`;
 
   useEffect(() => {
     if (!open) return;
@@ -40,7 +43,7 @@ export function MultiSelect({ label, allLabel, options, value, onChange }: Multi
       aria-expanded={open}
       aria-controls={id}
       title={selectedNames.join(", ") || allLabel}
-      className="border-input flex h-9 w-full min-w-40 items-center justify-between gap-2 rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-ring"
+      className={`border-input flex ${showSelectedNames ? "min-h-9" : "h-9"} w-full min-w-40 items-center justify-between gap-2 rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-ring`}
       onClick={event => {
         const rect = event.currentTarget.getBoundingClientRect();
         const below = window.innerHeight - rect.bottom - 12;
@@ -53,7 +56,7 @@ export function MultiSelect({ label, allLabel, options, value, onChange }: Multi
         });
       }}
     >
-      <span className="max-w-48 truncate">{summary}</span>
+      <span className={showSelectedNames ? "max-w-64 whitespace-normal break-words text-left" : "max-w-48 truncate"}>{summary}</span>
       <ChevronDown className="size-4 shrink-0 opacity-50" />
     </button>
     {createPortal(<div

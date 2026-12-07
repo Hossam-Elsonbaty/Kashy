@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { useDispatch } from "react-redux";
 import axios from "axios";
 import instance from "../../../instance";
@@ -31,6 +31,8 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
   const [manage, setManage] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const reservedNameErrorId = useId();
+  const isReservedName = name.trim().toLowerCase() === "all";
   const [deleting, setDeleting] = useState<Group | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
@@ -44,7 +46,7 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!name.trim() || busy) return;
+    if (!name.trim() || isReservedName || busy) return;
     setBusy(true); setError("");
     try {
       const { data } = editing
@@ -115,9 +117,10 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
     {manage && <div className="mx-4 mb-4 rounded-xl border p-4">
       <form onSubmit={event => void save(event)} className="flex flex-wrap items-end gap-2">
         <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">{editing ? "Rename group" : "New group name"}
-          <input autoFocus required maxLength={100} value={name} disabled={busy} onChange={event => setName(event.target.value)} className={field} />
+          <input autoFocus required maxLength={100} value={name} disabled={busy} aria-invalid={isReservedName} aria-describedby={isReservedName ? reservedNameErrorId : undefined} onChange={event => setName(event.target.value)} className={field} />
+          {isReservedName && <span id={reservedNameErrorId} role="alert" className="text-sm text-red-700">This name is reserved. Choose another group name.</span>}
         </label>
-        <button className={button} disabled={busy || !name.trim()}>{editing ? "Save name" : "Create group"}</button>
+        <button className={button} disabled={busy || !name.trim() || isReservedName}>{editing ? "Save name" : "Create group"}</button>
         {editing && <button type="button" disabled={busy} className={button} onClick={() => { setEditing(null); setName(""); }}>Cancel</button>}
       </form>
       {groups.length === 0 && <p className="mt-3 text-sm text-gray-500">Create a group, then use a cashbook’s three-dot menu to move it.</p>}
@@ -133,11 +136,11 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
         if (searching && members.length === 0) return null;
         return renderGroup(group.id, group.name, members);
       })}
-      {ungrouped.length > 0 && renderGroup("ungrouped", "Ungrouped", ungrouped)}
+      {ungrouped.length > 0 && renderGroup("ungrouped", "All", ungrouped)}
     </>}
     <Dialog open={!!deleting} onOpenChange={open => { if (!open && !busy) setDeleting(null); }}>
       <DialogContent><DialogHeader><DialogTitle>Delete group “{deleting?.name}”?</DialogTitle></DialogHeader>
-        <p className="text-sm text-gray-600">Its cashbooks will become ungrouped. All cashbooks and transactions will be kept.</p>
+        <p className="text-sm text-gray-600">Its cashbooks will move to All. All cashbooks and transactions will be kept.</p>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <div className="flex justify-end gap-2"><button className={button} disabled={busy} onClick={() => setDeleting(null)}>Cancel</button><button className={`${button} text-red-700`} disabled={busy} onClick={() => void remove()}>Delete group</button></div>
       </DialogContent>

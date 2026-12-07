@@ -89,7 +89,7 @@ export default function CashbookActions({ book, groups, groupsLoaded, disabled, 
         {moving ? <>
           <button type="button" role="menuitem" className={menuItem} onClick={() => setMoving(false)}>← Back</button>
           <p className="px-3 py-2 text-xs font-medium text-gray-500">Move to group</p>
-          {[{ id: "", name: "Ungrouped" }, ...groups].map(group => <button key={group.id} type="button" role="menuitem" className={menuItem}
+          {[{ id: "", name: "All" }, ...groups].map(group => <button key={group.id} type="button" role="menuitem" className={menuItem}
             disabled={(book.groupId ?? "") === group.id} onClick={() => { closeMenu(); void onAssign(book, group.id); }}>
             <span dir="auto" className="min-w-0 flex-1 break-words">{group.name}</span>{(book.groupId ?? "") === group.id && <Check size={16} />}
           </button>)}

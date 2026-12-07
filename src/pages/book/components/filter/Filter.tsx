@@ -121,6 +121,7 @@ const BookFilter = () => {
           <MultiSelect
             label="Categories"
             allLabel="All Categories"
+            showSelectedNames
             options={currentCategories ?? []}
             value={filters.categoryIds}
             onChange={value => handleChange("categoryIds", value)}
