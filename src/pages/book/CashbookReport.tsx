@@ -9,6 +9,8 @@ import instance from "../../instance";
 interface ReportEntry {
   amount: number;
   balanceAfter: number;
+  categories?: { id: string; name: string }[];
+  categoryIds?: string[];
   categoryName: string | null;
   createdAtDate: string;
   createdAtTime: string;
@@ -356,7 +358,7 @@ const CashbookReport = () => {
                       <td className={`whitespace-nowrap p-3 ${entry.entryType === 1 ? "text-green-700" : "text-red-700"}`}>
                         {entry.entryType === 1 ? "Cash in" : "Cash out"}
                       </td>
-                      <td dir="auto" className="p-3 text-gray-600">{entry.categoryName || "-"}</td>
+                      <td dir="auto" className="p-3 text-gray-600">{entry.categories?.map(category => category.name).join(", ") || entry.categoryName || "-"}</td>
                       <td dir="auto" className="p-3 text-gray-600">{entry.paymentMethodName || "-"}</td>
                       <td className="whitespace-nowrap p-3 text-right font-medium text-gray-800">{formatAmount(entry.amount)}</td>
                       <td className="whitespace-nowrap p-3 text-right text-gray-600">{formatAmount(entry.balanceAfter)}</td>

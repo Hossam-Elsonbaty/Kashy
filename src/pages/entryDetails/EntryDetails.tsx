@@ -14,6 +14,8 @@ import { PiTrashSimpleBold } from "react-icons/pi";
 interface EntryDetailsProps {
   id: string;
   name: string;
+  categories?: { id: string; name: string }[];
+  categoryIds?: string[];
   categoryName: string;
   paymentMethodName: string;
   createdAt: string;
@@ -118,11 +120,11 @@ export default function EntryDetails() {
                   {entryDetails?.paymentMethodName}
                 </span>
               )}
-              {entryDetails?.categoryName && (
-                <span className="bg-gray-100 text-gray-700 px-3 py-1 rounded-md text-sm font-medium">
-                  {entryDetails?.categoryName}
+              {(entryDetails?.categories ?? (entryDetails?.categoryName ? [{ id: "legacy", name: entryDetails.categoryName }] : [])).map(category => (
+                <span key={category.id} className="bg-gray-100 text-gray-700 px-3 py-1 rounded-md text-sm font-medium">
+                  {category.name}
                 </span>
-              )}
+              ))}
             </div>
             {/* Edit Button */}
             <div className="border-t pt-3 flex justify-center">

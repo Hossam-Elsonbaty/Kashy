@@ -24,7 +24,6 @@ const Categories = () => {
       reload={() => void dispatch(categoriesAction())}
       emptyDescription="There are no categories to show."
       includeCategoryType
-      deleteRelated
     />
   );
 };

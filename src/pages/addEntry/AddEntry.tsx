@@ -1,3 +1,4 @@
+import { MultiSelect } from "../../components/ui/multi-select";
 import { useEffect, useState } from "react"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -9,7 +10,7 @@ import instance from "../../instance"
 import toast, { Toaster } from 'react-hot-toast';
 import { useDispatch, useSelector } from "react-redux"
 import type { AppDispatch, RootState } from "../../store/Store"
-import { categoriesAction, type Category } from "../../store/slices/categoriesSlice"
+import { categoriesAction } from "../../store/slices/categoriesSlice"
 import Loader from "../../components/Loader"
 import PageNotFound from "../../components/PageNotFound"
 import { PaymentMethodsAction, type PaymentMethod } from "../../store/slices/paymentMethodSlice"
@@ -29,9 +30,9 @@ const AddEntry = () => {
     creationTime: format(new Date(), "HH:mm:ss"),
     name: "",
     paymentMethodId:"",
-    categoryId:''
+    categoryIds: [] as string[]
   })
-  const handleChange = (field: string, value: string | number) => {
+  const handleChange = (field: string, value: string | number | string[]) => {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
   useEffect(()=>{
@@ -43,7 +44,7 @@ const AddEntry = () => {
     console.log("Submitted Data:", formData)
     instance.post('/api/entry',{
       cashbookId: formData.cashbookId,
-      categoryId: formData.categoryId || null,
+      categoryIds: formData.categoryIds,
       paymentMethodId: formData.paymentMethodId || null,
       amount: formData.amount,
       creationDate: formData.creationDate,
@@ -129,17 +130,18 @@ const AddEntry = () => {
         </div>
         {/* Category */}
         <div>
-          <Label className="mb-2">Category</Label>
-          <Select onValueChange={(val) => handleChange("categoryId", val)} >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select category" />
-            </SelectTrigger>
-            <SelectContent>
-              {currentCategories&& currentCategories.map((cat:Category)=>
-                <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+          <Label className="mb-2">Categories</Label>
+          <MultiSelect
+            label="Categories"
+            allLabel="No categories"
+            options={currentCategories ?? []}
+            value={formData.categoryIds}
+            onChange={value => handleChange("categoryIds", value)}
+          />
+          {formData.categoryIds.length > 0 && <p className="mt-2 text-sm text-gray-600">
+            {currentCategories?.filter(category => formData.categoryIds.includes(category.id)).map(category => category.name).join(", ")}
+          </p>}
+
         </div>
         {/* Payment Mode */}
         <div>

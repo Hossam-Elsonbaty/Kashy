@@ -1,3 +1,4 @@
+import { MultiSelect } from "../../components/ui/multi-select";
 import { useEffect, useState } from "react"
 import { Button } from "../../components/ui/button"
 import { Input } from "../../components/ui/input"
@@ -14,7 +15,7 @@ import Loader from "../../components/Loader"
 import { useDispatch, useSelector } from "react-redux"
 import type { AppDispatch, RootState } from "../../store/Store"
 import PageNotFound from "../../components/PageNotFound"
-import { categoriesAction, type Category } from "../../store/slices/categoriesSlice"
+import { categoriesAction } from "../../store/slices/categoriesSlice"
 import { PaymentMethodsAction, type PaymentMethod } from "../../store/slices/paymentMethodSlice"
 const EditEntry = () => {
   const { currentCategories, status } = useSelector((state: RootState) => state.categories);
@@ -33,7 +34,7 @@ const EditEntry = () => {
     paymentMethodId: "",
     entryType: 1, 
     categoryName: "",
-    categoryId: "",
+    categoryIds: [] as string[],
   })
   // Fetch entry data on mount
   useEffect(()=>{
@@ -50,7 +51,7 @@ const EditEntry = () => {
         const parsedDate = new Date(data.createdAt);
         setFormData({
           cashbookId: data.id,
-          categoryId: data.categoryId,
+          categoryIds: data.categoryIds ?? (data.categoryId ? [data.categoryId] : []),
           amount: data.amount,
           creationDate: format(parsedDate, "yyyy-MM-dd"),
           creationTime: format(parsedDate, "HH:mm:ss"),
@@ -66,7 +67,7 @@ const EditEntry = () => {
       })
       .finally(() => setLoading(false))
   }, [entryId])
-  const handleChange = (field: string, value: string | number) => {
+  const handleChange = (field: string, value: string | number | string[]) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
   // const handleDeleteEntry = ()=> {
@@ -90,7 +91,7 @@ const EditEntry = () => {
     instance
       .put(`/api/Entry/${entryId}`, {
         id: formData.cashbookId,
-        categoryId: formData.categoryId || null,
+        categoryIds: formData.categoryIds,
         amount: formData.amount,
         creationDate: formData.creationDate,
         creationTime: formData.creationTime,
@@ -211,20 +212,18 @@ const EditEntry = () => {
         </div>
         {/* Category */}
         <div>
-          <Label className="mb-2">Category</Label>
-          <Select
-            onValueChange={(val) => handleChange("categoryId", val)}
-            value={formData?.categoryId}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select category" />
-            </SelectTrigger>
-            <SelectContent>
-              {currentCategories&& currentCategories.map((cat:Category)=>
-                <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+          <Label className="mb-2">Categories</Label>
+          <MultiSelect
+            label="Categories"
+            allLabel="No categories"
+            options={currentCategories ?? []}
+            value={formData.categoryIds}
+            onChange={value => handleChange("categoryIds", value)}
+          />
+          {formData.categoryIds.length > 0 && <p className="mt-2 text-sm text-gray-600">
+            {currentCategories?.filter(category => formData.categoryIds.includes(category.id)).map(category => category.name).join(", ")}
+          </p>}
+
         </div>
         {/* Payment Method */}
         <div>

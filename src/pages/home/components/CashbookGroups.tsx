@@ -6,6 +6,8 @@ import type { AppDispatch } from "../../../store/Store";
 import { cashbooksAction } from "../../../store/slices/cashbooksSlice";
 import type { Item } from "../Home";
 import Book from "./cashbook/Book";
+import CashbookActions from "./cashbook/CashbookActions";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../../components/ui/dialog";
 
 interface Group { id: string; name: string }
@@ -30,6 +32,7 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [deleting, setDeleting] = useState<Group | null>(null);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -54,6 +57,7 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
   }
 
   async function assign(book: Item, groupId: string) {
+    if (busy) return;
     setBusy(true); setError("");
     try {
       await instance.put(`/api/CashbookGroup/cashbooks/${book.id}`, { groupId: groupId || null }, { skipGlobalLoader: true });
@@ -76,16 +80,26 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
   }
 
   function renderBook(book: Item) {
-    return <div key={book.id}>
-      <Book item={book} />
-      {loaded && groups.length > 0 && <label className="mx-6 mb-3 flex items-center gap-2 text-xs text-gray-500">
-        Group
-        <select aria-label={`Group for ${book.name}`} className={`${field} min-w-0 max-w-full`} value={book.groupId ?? ""} disabled={busy} onChange={event => void assign(book, event.target.value)}>
-          <option value="">Ungrouped</option>
-          {groups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
-        </select>
-      </label>}
-    </div>;
+    return <Book key={book.id} item={book} actions={<CashbookActions book={book} groups={groups} groupsLoaded={loaded} disabled={busy} onAssign={assign} />} />;
+  }
+
+  function renderGroup(id: string, label: string, members: Item[]) {
+    const isCollapsed = collapsed.has(id);
+    return <section key={id} aria-label={`${label} cashbooks`} className="mb-3">
+      <h2><button type="button" aria-expanded={!isCollapsed} aria-controls={`cashbook-group-${id}`}
+        className="flex w-full items-center gap-2 rounded-lg px-4 py-2 text-left text-sm font-semibold hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-amber-500"
+        onClick={() => setCollapsed(current => {
+          const next = new Set(current);
+          if (next.has(id)) next.delete(id); else next.add(id);
+          return next;
+        })}>
+        {isCollapsed ? <ChevronRight size={16} className="shrink-0" /> : <ChevronDown size={16} className="shrink-0" />}
+        <span dir="auto" className="min-w-0 break-words">{label}</span><span className="text-gray-500">({members.length})</span>
+      </button></h2>
+      <div id={`cashbook-group-${id}`} hidden={isCollapsed}>
+        {members.length ? members.map(renderBook) : <p className="px-4 pb-2 text-sm text-gray-500">No cashbooks in this group yet.</p>}
+      </div>
+    </section>;
   }
 
   const knownGroups = new Set(groups.map(g => g.id));
@@ -106,7 +120,7 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
         <button className={button} disabled={busy || !name.trim()}>{editing ? "Save name" : "Create group"}</button>
         {editing && <button type="button" disabled={busy} className={button} onClick={() => { setEditing(null); setName(""); }}>Cancel</button>}
       </form>
-      {groups.length === 0 && <p className="mt-3 text-sm text-gray-500">Create a group, then use the selector below a cashbook to move it.</p>}
+      {groups.length === 0 && <p className="mt-3 text-sm text-gray-500">Create a group, then use a cashbook’s three-dot menu to move it.</p>}
       <ul className="mt-3 divide-y">{groups.map(group => <li key={group.id} className="flex items-center gap-2 py-2 text-sm">
         <span dir="auto" className="min-w-0 flex-1 break-words">{group.name}</span>
         <button type="button" className={button} disabled={busy} aria-label={`Rename ${group.name}`} onClick={() => { setEditing(group.id); setName(group.name); }}>Rename</button>
@@ -117,12 +131,9 @@ export default function CashbookGroups({ books, searching }: { books: Item[]; se
       {groups.map(group => {
         const members = books.filter(book => book.groupId === group.id);
         if (searching && members.length === 0) return null;
-        return <section key={group.id} aria-label={group.name} className="mb-3">
-          <h2 dir="auto" className="px-4 py-2 text-sm font-semibold break-words">{group.name} ({members.length})</h2>
-          {members.length ? members.map(renderBook) : <p className="px-4 pb-2 text-sm text-gray-500">No cashbooks in this group yet.</p>}
-        </section>;
+        return renderGroup(group.id, group.name, members);
       })}
-      {ungrouped.length > 0 && <section aria-label="Ungrouped cashbooks"><h2 className="px-4 py-2 text-sm font-semibold">Ungrouped ({ungrouped.length})</h2>{ungrouped.map(renderBook)}</section>}
+      {ungrouped.length > 0 && renderGroup("ungrouped", "Ungrouped", ungrouped)}
     </>}
     <Dialog open={!!deleting} onOpenChange={open => { if (!open && !busy) setDeleting(null); }}>
       <DialogContent><DialogHeader><DialogTitle>Delete group “{deleting?.name}”?</DialogTitle></DialogHeader>

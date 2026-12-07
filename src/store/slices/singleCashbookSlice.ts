@@ -5,6 +5,8 @@ export interface CashbookEntry {
   amount: number;
   balanceAfter: number;
   categoryId?: string | null;
+  categories?: { id: string; name: string }[];
+  categoryIds?: string[];
   categoryName: string | null;
   createdAtDate: string;
   createdAtTime: string;

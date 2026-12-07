@@ -126,14 +126,14 @@ const TransactionsGroup = ({
                     <ArrowLeftRight className="h-4 w-4" />
                   </button>
                 </div>
-                {(entry.categoryName || entry.paymentMethodName) && (
+                {(entry.categories?.length || entry.categoryName || entry.paymentMethodName) && (
                   <div className="flex items-center gap-2 p-2">
                     {entry.paymentMethodName && (
                       <p className="rounded-sm bg-yellow-400 p-1 text-xs text-gray-800">{entry.paymentMethodName}</p>
                     )}
-                    {entry.categoryName && (
-                      <p className="rounded-sm bg-gray-300 p-1 text-xs text-gray-800">{entry.categoryName}</p>
-                    )}
+                    {(entry.categories ?? (entry.categoryName ? [{ id: "legacy", name: entry.categoryName }] : [])).map(category => (
+                      <p key={category.id} className="rounded-sm bg-gray-300 p-1 text-xs text-gray-800">{category.name}</p>
+                    ))}
                   </div>
                 )}
                 <p className="border-t border-gray-300 p-2 text-xs">

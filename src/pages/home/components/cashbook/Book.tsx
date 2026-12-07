@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 import { IoMdWallet } from "react-icons/io";
 interface Item {
   balance: number;
@@ -20,33 +21,25 @@ export interface CashBook {
   totalCount: number;
   totalPages: number;
 }
-const Book = ({ item }: { item: Item }) => {
-  const navigate = useNavigate();
+const Book = ({ item, actions }: { item: Item; actions?: ReactNode }) => {
   return (
-    <>
       <section
-        className="m-2 flex cursor-pointer items-center gap-[10px] px-4 py-2 bg-[#eee] rounded-lg"
-        key={item.id}
-        onClick={() => navigate(`/book/${item.id}?name=${item.name}`)}
+        className="m-2 flex items-center gap-2 pl-4 pr-2 bg-[#eee] rounded-lg"
       >
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7052001c]">
-          <IoMdWallet className="text-[24px] text-yellow-500" />
-        </div>
-        <div className="book-info">
-          <p className="text-[16px] capitalize text-gray-800">{item.name}</p>
-          <p className="text-[10px] font-medium text-gray-500">
-            {item.updatedAt}
-          </p>
-        </div>
-        <div className="ml-auto flex items-center gap-[15px] ">
-          <p
-            className={`font-medium text-[14px] ${item.balance >= 0 ? "text-green-600" : "text-red-600"}`}
-          >
+        <Link to={`/book/${item.id}?name=${encodeURIComponent(item.name)}`} className="flex min-w-0 flex-1 items-center gap-[10px] py-2 rounded-lg focus-visible:outline-2 focus-visible:outline-amber-500">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7052001c]">
+            <IoMdWallet className="text-[24px] text-yellow-500" />
+          </div>
+          <div className="book-info min-w-0">
+            <p dir="auto" className="break-words text-[16px] capitalize text-gray-800">{item.name}</p>
+            <p className="text-[10px] font-medium text-gray-500">{item.updatedAt}</p>
+          </div>
+          <p className={`ml-auto shrink-0 text-[14px] font-medium ${item.balance >= 0 ? "text-green-600" : "text-red-600"}`}>
             {item.balance}
           </p>
-        </div>
-      </section>{" "}
-    </>
+        </Link>
+        {actions}
+      </section>
   );
 };
 

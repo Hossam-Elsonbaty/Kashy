@@ -70,7 +70,7 @@ const Home = () => {
       ) : (
         <>
           <div className="flex flex-col ">
-            <nav className=" bg-white sticky top-0 flex flex-col ">
+            <nav className="sticky top-0 z-40 flex flex-col bg-white">
               <section className="flex items-center gap-3 p-2 border-b border-gray-150">
                 <img
                   src={
