@@ -1,5 +1,5 @@
 import { AddBtn } from "./components/AddNewBtn/AddBtn";
-import Book from "./components/cashbook/Book";
+import CashbookGroups from "./components/CashbookGroups";
 import Footer from "./components/footer/Footer";
 import { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,7 +20,8 @@ interface UserDataModel {
   roles: string[];
   userName: string;
 }
-interface Item {
+export interface Item {
+  groupId?: string | null;
   balance: number;
   createdAt: string;
   description: string;
@@ -100,9 +101,8 @@ const Home = () => {
               </section>
             </nav>
             <AddBtn />
-            {filteredCashbooks.length > 0 ? (
-              filteredCashbooks.map((item, i) => <Book item={item} key={i} />)
-            ) : searchQuery.trim() ? (
+            <CashbookGroups books={filteredCashbooks} searching={!!searchQuery.trim()} />
+            {filteredCashbooks.length === 0 && (searchQuery.trim() ? (
               <div className="flex flex-col items-center justify-center p-8 text-center">
                 <p className="text-gray-500 font-medium mb-2">No results found</p>
                 <p className="text-gray-400 text-sm">
@@ -111,7 +111,7 @@ const Home = () => {
               </div>
             ) : (
               <EmptyState />
-            )}
+            ))}
           </div>
           <Footer />
         </>

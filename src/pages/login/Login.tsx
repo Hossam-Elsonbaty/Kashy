@@ -17,6 +17,7 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {
     const { name, value } = e.target;
+    setIsErrorSubmit(false);
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -47,6 +48,7 @@ const Login = () => {
   };
   const handleSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
+    setIsErrorSubmit(false);
     if (!validateForm()) {
       return;
     }
@@ -78,12 +80,12 @@ const Login = () => {
     }
   };
   return (
-    <main className="flex flex-col bg-gray-900 h-screen">
-      <div className="flex items-center flex-col gap-4 h-90 justify-center">
+    <main className="flex min-h-screen flex-col bg-gray-900">
+      <div className="flex shrink-0 items-center flex-col gap-4 h-90 justify-center">
         <img src={logo} alt="Sonbaty Cashbook Logo" className="w-42"/>
         <h1 className="text-gray-400">Please sign up to your existing Account</h1>
       </div>
-      <form className="bg-white w-full rounded-t-2xl flex flex-col gap-9 p-4 h-full pt-8" onSubmit={handleSubmit} noValidate>
+      <form className="bg-white w-full rounded-t-2xl flex flex-1 flex-col gap-9 p-4 pt-8" onSubmit={handleSubmit} noValidate>
         <div className="flex gap-2 flex-col">
           <label className="text-gray-500 text-sm"> EMAIL </label>
           <input
@@ -122,6 +124,11 @@ const Login = () => {
             Forgot password?
           </Link>
         </div>
+        {isErrorSubmit && (
+          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            Invalid credentials. Please try again.
+          </p>
+        )}
         <button 
           className="w-full bg-[#f0b100] rounded-2xl p-4 text-white "
           type="submit" 
@@ -134,11 +141,6 @@ const Login = () => {
           <Link to="/sign-up" className="text-[#f0b100] font-bold ">SIGN UP</Link>
         </div>
       </form>
-      {isErrorSubmit && (
-        <span className="text-danger">
-          Invalid credentials. Please try again.
-        </span>
-      )}
     </main>
   );
 };
