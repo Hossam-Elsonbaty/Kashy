@@ -9,6 +9,8 @@ import type { AppDispatch, RootState } from "../../store/Store";
 import { EmptyState } from "../../components/EmptyData";
 import userPic from "../../assets/user-pic-male.jpg";
 import { Input } from "../../components/ui/input";
+import { Link } from "react-router-dom";
+import { Search } from "lucide-react";
 
 interface UserDataModel {
   accessToken: string;
@@ -86,6 +88,10 @@ const Home = () => {
                     {userData?.fullName}
                   </p>
                 </div>
+                <Link to="/search" className="ml-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-yellow-900 hover:bg-yellow-50">
+                  <Search size={18} aria-hidden="true" />
+                  <span>Search all books</span>
+                </Link>
               </section>
               <section className="flex justify-between items-center px-4 py-2 bg-white">
                 <p className="font-semibold text-xs text-gray-500 ">
