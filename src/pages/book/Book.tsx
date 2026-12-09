@@ -16,6 +16,7 @@ import TransferMoneyDialog from "./components/TransferMoneyDialog";
 import DialogDemo from "../../components/DialogDemo";
 import { getCashbookById } from "../../store/slices/singleCashbookSlice";
 import PageNotFound from "../../components/PageNotFound";
+import { apiError } from "../../lib/chat";
 export interface Entries {
   amount: number;
   balanceAfter: number;
@@ -28,6 +29,7 @@ export interface Entries {
   createdBy: string;
   entryType: number;
   id: string;
+  loanId?: string | null;
   name: string;
   paymentMethodId?: string | null;
   paymentMethodName: string | null;
@@ -102,8 +104,8 @@ const Book = () => {
         dispatch(cashbooksAction())
         navigate("/",{replace:true})
       })
-      .catch(() => {
-        toast.error("Operation failed");
+      .catch(error => {
+        toast.error(apiError(error, "Could not delete the cashbook."));
       });
   };
   const handleUpdate = ()=>{

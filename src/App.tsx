@@ -19,12 +19,14 @@ import CashbookReport from './pages/book/CashbookReport';
 import Chat from './pages/chat/Chat';
 import ChatAdmin from './pages/chat/ChatAdmin';
 import SearchAllBooks from './pages/search/SearchAllBooks';
+import Loans from './pages/loans/Loans';
 
 function App() {
   return (
     <Routes> 
       <Route path="/" element={<Home />} />
       <Route path="/search" element={<SearchAllBooks />} />
+      <Route path="/loans" element={<Loans />} />
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/sign-up" element={<Signup />} />

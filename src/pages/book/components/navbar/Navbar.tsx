@@ -1,7 +1,7 @@
 import { FaRegFilePdf } from "react-icons/fa6";
 // import { MdPersonAddAlt } from "react-icons/md";
 import { BsThreeDotsVertical } from "react-icons/bs";
-import {  useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from "lucide-react";
 
 const BookNavbar = ({setIsDropdownOpen,book_name,cashbookId}:{setIsDropdownOpen: (open: boolean) => void;book_name:string;cashbookId:string}) => {
@@ -18,6 +18,7 @@ const BookNavbar = ({setIsDropdownOpen,book_name,cashbookId}:{setIsDropdownOpen:
         </div>
       </div>
       <div className='right flex gap-5 items-center '>
+        <Link to={`/loans?cashbookId=${cashbookId}`} className="text-sm font-medium text-gray-700 hover:underline">Loans</Link>
         {/* <button className='btn'><MdPersonAddAlt className='icon'/></button> */}
         <button
           className='btn'

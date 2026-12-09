@@ -81,14 +81,15 @@ const Home = () => {
                       : userPic
                   }
                   alt="userImg"
-                  className="w-10 h-10 rounded-full"
+                  className="w-10 h-10 shrink-0 rounded-full"
                 />
-                <div className=" cursor-pointer">
-                  <p className="font-bold text-sm text-stone-900">
+                <div className="min-w-0 cursor-pointer">
+                  <p className="truncate font-bold text-sm text-stone-900">
                     {userData?.fullName}
                   </p>
                 </div>
-                <Link to="/search" className="ml-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-yellow-900 hover:bg-yellow-50">
+                <Link to="/loans" className="ml-auto rounded-lg px-3 py-2 text-sm font-medium text-yellow-900 hover:bg-yellow-50">Loans</Link>
+                <Link to="/search" className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-yellow-900 hover:bg-yellow-50">
                   <Search size={18} aria-hidden="true" />
                   <span>Search all books</span>
                 </Link>

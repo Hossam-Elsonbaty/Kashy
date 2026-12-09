@@ -14,6 +14,7 @@ import { categoriesAction } from "../../store/slices/categoriesSlice"
 import Loader from "../../components/Loader"
 import PageNotFound from "../../components/PageNotFound"
 import { PaymentMethodsAction, type PaymentMethod } from "../../store/slices/paymentMethodSlice"
+import { apiError } from "../../lib/chat"
 const AddEntry = () => {
   const { currentCategories, status } = useSelector((state: RootState) => state.categories);
   const { currentPaymentMethods } = useSelector((state: RootState) => state.PaymentMethods);
@@ -23,6 +24,9 @@ const AddEntry = () => {
   const {id} = useParams()
   const searchParams = new URLSearchParams(location.search);
   const type = searchParams.get("type");
+  const [isLoan, setIsLoan] = useState(false)
+  const [loanPersonName, setLoanPersonName] = useState("")
+  const [saving, setSaving] = useState(false)
   const [formData, setFormData] = useState({
     cashbookId: id,
     amount:0,
@@ -41,27 +45,32 @@ const AddEntry = () => {
   },[dispatch])
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    console.log("Submitted Data:", formData)
+    if (saving) return
+    if (isLoan && !loanPersonName.trim()) {
+      toast.error("Enter the person's name.")
+      return
+    }
+    setSaving(true)
     instance.post('/api/entry',{
       cashbookId: formData.cashbookId,
       categoryIds: formData.categoryIds,
       paymentMethodId: formData.paymentMethodId || null,
       amount: formData.amount,
       creationDate: formData.creationDate,
-      creationTime: formData.creationTime,
+      creationTime: formData.creationTime.length === 5 ? `${formData.creationTime}:00` : formData.creationTime,
       name: formData.name,
-      entryType: type==="in" ? 1 : 0
+      entryType: type==="in" ? 1 : 0,
+      loanPersonName: isLoan ? loanPersonName.trim() : undefined,
     })
-    .then(res=>{
-      console.log(res)
-      toast.success("Successful operation")
-      setTimeout(() => {
-        navigate(-1)
-      }, 500);
+    .then(()=>{
+      toast.success(isLoan ? "Loan saved." : "Successful operation")
+      setTimeout(() => navigate(-1), 500)
     })
-    .catch(err=>toast.error("Operation failed" + err))
+    .catch(err => {
+      toast.error(apiError(err, "Could not save the entry.", "Connection lost. Check the book before trying again."))
+      setSaving(false)
+    })
   }
-  console.log(location,type,id);
   if (status === "loading") {
     return <Loader/>;
   }
@@ -98,10 +107,21 @@ const AddEntry = () => {
             </div>
           </div>
         </div>
+        <div className="space-y-3">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={isLoan} onChange={event => setIsLoan(event.target.checked)} />
+            {type === "in" ? "I'm borrowing this money" : "I'm lending this money"}
+          </label>
+          {isLoan && <div>
+            <Label htmlFor="loan-person">{type === "in" ? "Who are you borrowing from?" : "Who are you lending to?"}</Label>
+            <Input id="loan-person" value={loanPersonName} onChange={event => setLoanPersonName(event.target.value)}
+              maxLength={100} required className="mt-2" dir="auto" />
+          </div>}
+        </div>
         {/* Name */}
         <div>
-          <Label htmlFor="amount">
-            Label <span className="text-red-500">*</span>
+          <Label htmlFor="name">
+            Label {!isLoan && <span className="text-red-500">*</span>}
           </Label>
           <Input
             id="name"
@@ -109,7 +129,8 @@ const AddEntry = () => {
             value={formData.name}
             onChange={(e) => handleChange("name", e.target.value)}
             placeholder="Entry label"
-            required
+            required={!isLoan}
+            maxLength={400}
             className="mt-2"
           />
         </div>
@@ -121,6 +142,8 @@ const AddEntry = () => {
           <Input
             id="amount"
             type="number"
+            min={isLoan ? "0.01" : undefined}
+            step={isLoan ? "0.01" : undefined}
             value={formData.amount}
             onChange={(e) => handleChange("amount", Number(e.target.value))}
             placeholder="Enter amount"
@@ -178,8 +201,8 @@ const AddEntry = () => {
           </div>
         </div> */}
         {/* Save Button */}
-        <Button type="submit" className="w-full mt-auto">
-          Save
+        <Button type="submit" disabled={saving} className="w-full mt-auto">
+          {saving ? "Saving…" : "Save"}
         </Button>
       </form>
     </main>

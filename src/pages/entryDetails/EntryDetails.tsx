@@ -13,6 +13,7 @@ import { PiTrashSimpleBold } from "react-icons/pi";
 
 interface EntryDetailsProps {
   id: string;
+  loanId?: string | null;
   name: string;
   categories?: { id: string; name: string }[];
   categoryIds?: string[];
@@ -29,7 +30,7 @@ export default function EntryDetails() {
   const [loading, setLoading] = useState<boolean>(true)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   const [entryDetails, setEntryDetails] = useState<EntryDetailsProps>();
-  const { entryId } = useParams();
+  const { id, entryId } = useParams();
   const navigate = useNavigate();
   useEffect(() => {
     instance
@@ -82,9 +83,9 @@ export default function EntryDetails() {
           </button>
           <h2 className="font-medium text-gray-800">Entry Details</h2>
         </div>
-        <button onClick={()=>setIsModalOpen(true)}>
+        {entryDetails && !entryDetails.loanId && <button onClick={()=>setIsModalOpen(true)}>
           <PiTrashSimpleBold className="text-lg text-red-800" />
-        </button>
+        </button>}
       </div>
       {/* Content */}
       <div className="p-4 flex-1">
@@ -93,7 +94,7 @@ export default function EntryDetails() {
             {/* Top Info */}
             <div className="flex justify-between items-center">
               <span className="text-gray-600 font-medium">
-                {entryTypeLabel}
+                {entryDetails?.loanId ? "Loan outstanding" : entryTypeLabel}
               </span>
               <span className="text-gray-500 text-sm">On {formattedDate}</span>
             </div>
@@ -128,13 +129,15 @@ export default function EntryDetails() {
             </div>
             {/* Edit Button */}
             <div className="border-t pt-3 flex justify-center">
-              <Button
+              {entryDetails?.loanId ? <Button variant="outline" onClick={() => navigate(`/loans?cashbookId=${id}`)}>
+                View loans
+              </Button> : <Button
                 onClick={() => navigate("edit-entry")}
                 variant="ghost"
                 className="text-amber-400 font-medium flex items-center gap-1"
               >
                 <Pencil className="w-4 h-4" /> Edit Entry
-              </Button>
+              </Button>}
             </div>
           </CardContent>
         </Card>

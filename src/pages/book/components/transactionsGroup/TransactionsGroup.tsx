@@ -116,7 +116,7 @@ const TransactionsGroup = ({
                     <span className="truncate text-sm font-semibold capitalize text-gray-800">{entry.name}</span>
                     <span className={`text-sm ${entry.entryType === 1 ? 'text-green-600' : 'text-red-600'}`}>{entry.amount}</span>
                   </p>
-                  <button
+                  {!entry.loanId && <button
                     type="button"
                     aria-label={`Move ${entry.name} to another cashbook`}
                     title="Move entry"
@@ -124,7 +124,7 @@ const TransactionsGroup = ({
                     onClick={(event) => void handleOpenMove(event, entry)}
                   >
                     <ArrowLeftRight className="h-4 w-4" />
-                  </button>
+                  </button>}
                 </div>
                 {(entry.categories?.length || entry.categoryName || entry.paymentMethodName) && (
                   <div className="flex items-center gap-2 p-2">
@@ -137,6 +137,7 @@ const TransactionsGroup = ({
                   </div>
                 )}
                 <p className="border-t border-gray-300 p-2 text-xs">
+                  {entry.loanId && <span className="mr-2 font-semibold text-gray-700">Loan outstanding</span>}
                   <span className="text-[10px] font-semibold text-yellow-500">Entered by {entry.createdBy}</span>
                   <span className="ml-1 text-[9px] font-semibold text-gray-400">at {entry.createdAtDate}</span>
                 </p>

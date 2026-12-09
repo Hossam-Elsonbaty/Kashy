@@ -12,7 +12,8 @@ export const chatApi = {
     (await instance.post<ChatResponse>("/api/chat/messages", { message, conversationId, modelId }, { ...chatRequestOptions, signal })).data,
 };
 
-export function apiError(error: unknown, fallback = "Something went wrong. Please try again."): string {
+export function apiError(error: unknown, fallback = "Something went wrong. Please try again.",
+  networkMessage = "Could not reach Kashly. The request may have been processed; check your conversation before sending it again."): string {
   if (!axios.isAxiosError(error)) return fallback;
   const body: unknown = error.response?.data;
   if (typeof body === "string") return body;
@@ -24,7 +25,7 @@ export function apiError(error: unknown, fallback = "Something went wrong. Pleas
     if (typeof problem.title === "string") return problem.title;
   }
   if (error.response?.status === 429) return "Your request limit has been reached. Check your credits or try again shortly.";
-  if (!error.response) return "Could not reach Kashly. The request may have been processed; check your conversation before sending it again.";
+  if (!error.response) return networkMessage;
   return fallback;
 }
 
